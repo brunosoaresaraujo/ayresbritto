@@ -1,0 +1,20 @@
+---
+// /conteudos/area/direito-tributario — conteúdos de uma área (todas as categorias)
+import type { GetStaticPaths } from 'astro';
+import ArtigosLista from '../../../components/artigos/ArtigosLista.astro';
+import { getArtigos } from '../../../lib/artigos';
+
+export const getStaticPaths = (async () => {
+  const artigos = await getArtigos();
+  const areasComArtigos = [...new Set(artigos.map((a) => a.data.area))];
+  return areasComArtigos.map((area) => ({
+    params: { area },
+    props: { artigos: artigos.filter((a) => a.data.area === area), areasComArtigos },
+  }));
+}) satisfies GetStaticPaths;
+
+const { area } = Astro.params;
+const { artigos, areasComArtigos } = Astro.props;
+---
+
+<ArtigosLista artigos={artigos} areasComArtigos={areasComArtigos} areaAtual={area} />

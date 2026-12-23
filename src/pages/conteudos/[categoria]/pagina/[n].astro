@@ -1,0 +1,22 @@
+---
+// /conteudos/<categoria>/pagina/2, /3…
+import type { GetStaticPaths } from 'astro';
+import ArtigosLista from '../../../../components/artigos/ArtigosLista.astro';
+import { categorias } from '../../../../data/categorias';
+import { getArtigos, paginar, categoriaUrl } from '../../../../lib/artigos';
+
+export const getStaticPaths = (async () => {
+  const artigos = await getArtigos();
+  return categorias.flatMap((c) =>
+    paginar(artigos.filter((a) => a.data.categoria === c.slug), categoriaUrl(c.slug)).slice(1).map(({ itens, pagina }) => ({
+      params: { categoria: c.slug, n: String(pagina.atual) },
+      props: { itens, pagina },
+    })),
+  );
+}) satisfies GetStaticPaths;
+
+const { categoria } = Astro.params;
+const { itens, pagina } = Astro.props;
+---
+
+<ArtigosLista artigos={itens} categoriaAtual={categoria} pagina={pagina} />

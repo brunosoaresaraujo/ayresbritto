@@ -1,0 +1,64 @@
+---
+// Botão flutuante "Fale conosco": aparece após o hero, some no rodapé
+// e abre um painel com os telefones das sedes e o e-mail geral.
+import { offices, emails } from '../data/site';
+
+const tel = (t: string) => `tel:${t.replace(/[^\d+]/g, '')}`;
+const geral = emails[0];
+---
+
+<div class="fab" id="fab">
+  <div class="fab__panel" id="fabPanel" role="dialog" aria-labelledby="fabTitle" hidden>
+    <span class="fab__title" id="fabTitle">Fale com o escritório</span>
+    <ul class="fab__list">
+      {offices.map((o) => (
+        <li>
+          <a href={tel(o.tel)}>
+            <span class="fab__lbl"><span class="fab__tag">{o.tag}</span>{o.city}</span>
+            <span class="fab__val">{o.tel}</span>
+          </a>
+        </li>
+      ))}
+      <li>
+        <a href={`mailto:${geral.address}`}>
+          <span class="fab__lbl">E-mail</span>
+          <span class="fab__val" data-notr>{geral.address}</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+  <button class="fab__btn" id="fabBtn" type="button" aria-expanded="false" aria-controls="fabPanel">
+    <svg class="fab__ico fab__ico--open" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 4h14v9H8l-4 3v-3H3z"/></svg>
+    <svg class="fab__ico fab__ico--close" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+    <span class="fab__txt">Fale conosco</span>
+  </button>
+</div>
+
+<script>
+  const fab = document.getElementById('fab')!;
+  const btn = document.getElementById('fabBtn')!;
+  const panel = document.getElementById('fabPanel')!;
+  const hero = document.querySelector('.hero');
+  const footer = document.getElementById('contato');
+
+  let pastHero = !hero, inFooter = false;
+  const sync = () => {
+    const show = pastHero && !inFooter;
+    fab.classList.toggle('is-on', show);
+    if (!show) setOpen(false);
+  };
+
+  function setOpen(open: boolean) {
+    panel.hidden = !open;
+    fab.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  }
+
+  btn.addEventListener('click', () => setOpen(panel.hidden));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); } });
+  document.addEventListener('click', (e) => { if (!fab.contains(e.target as Node)) setOpen(false); });
+
+  if (hero) new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; sync(); }, { threshold: 0.35 }).observe(hero);
+  if (footer) new IntersectionObserver(([e]) => { inFooter = e.isIntersecting; sync(); }).observe(footer);
+  sync();
+</script>

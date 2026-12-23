@@ -1,0 +1,230 @@
+---
+/**
+ * Modal de currículo dos advogados.
+ * - O conteúdo de cada advogado é gerado no build, em <template>s (um por idioma).
+ * - O script só cuida de abrir/fechar, navegar (setas/teclado) e trocar o idioma.
+ * - Abre a partir de qualquer elemento `.person[data-adv="slug"]` da página
+ *   ou direto pelo link: site.com.br/#adv-carlos-ayres-britto
+ */
+import CurriculoSecao from './CurriculoSecao.astro';
+import { langs, curriculoUI, type Advogado } from '../data/equipe';
+
+interface Props {
+  team: Advogado[];
+}
+const { team } = Astro.props;
+
+const labels = Object.fromEntries(
+  langs.map((l) => [l, { ant: curriculoUI[l].ant, prox: curriculoUI[l].prox, fechar: curriculoUI[l].fechar }]),
+);
+---
+
+<div class="adv" id="curriculo-modal" hidden data-notr data-labels={JSON.stringify(labels)}>
+  <div class="adv__dialog" role="dialog" aria-modal="true" aria-labelledby="advName">
+    <div class="adv__ctrl">
+      <span class="adv__count"></span>
+      <button type="button" class="adv__btn" data-act="prev" aria-label={curriculoUI.pt.ant}>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 8H2M7 3L2 8l5 5" /></svg>
+      </button>
+      <button type="button" class="adv__btn" data-act="next" aria-label={curriculoUI.pt.prox}>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" /></svg>
+      </button>
+      <button type="button" class="adv__btn" data-act="close" aria-label={curriculoUI.pt.fechar}>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
+      </button>
+    </div>
+
+    <aside class="adv__side">
+      <div class="adv__photo"><img alt="" /><span class="adv__ini" hidden></span></div>
+      <div class="adv__id">
+        <span class="adv__role"></span>
+        <h2 class="adv__name" id="advName"></h2>
+        <span class="adv__full"></span>
+      </div>
+    </aside>
+
+    <div class="adv__main" tabindex="-1"></div>
+  </div>
+
+  {team.map((p) =>
+    langs.map((l) => {
+      const cv = p.cv?.[l] ?? p.cv?.pt;
+      const t = curriculoUI[l];
+      const full = p.nomeCompleto && p.nomeCompleto !== p.name ? p.nomeCompleto : '';
+      return (
+        <template data-cv={p.slug} data-lang={l} data-full={full}>
+          <div class="adv__anim">
+            {!cv ? (
+              <p class="adv__empty">{t.vazio}</p>
+            ) : (
+              <Fragment>
+                {cv.resumo && (
+                  <CurriculoSecao title={t.bio}>
+                    <p class="adv__lead">{cv.resumo}</p>
+                  </CurriculoSecao>
+                )}
+                {!!cv.trajetoria?.length && (
+                  <CurriculoSecao title={t.traj}>
+                    <ol class="adv__tl">
+                      {cv.trajetoria.map((x) => (
+                        <li><span class="adv__yr">{x.ano}</span><p>{x.cargo}</p></li>
+                      ))}
+                    </ol>
+                  </CurriculoSecao>
+                )}
+                {!!cv.areas?.length && (
+                  <CurriculoSecao title={t.areas}>
+                    <ul class="adv__chips adv__chips--areas">
+                      {cv.areas.map((x) => <li>{x}</li>)}
+                    </ul>
+                  </CurriculoSecao>
+                )}
+                {!!cv.formacao?.length && (
+                  <CurriculoSecao title={t.form}>
+                    <ul class="adv__edu">
+                      {cv.formacao.map((x) => (
+                        <li><b>{x.curso}</b><span>{x.inst}</span></li>
+                      ))}
+                    </ul>
+                  </CurriculoSecao>
+                )}
+                {!!cv.instituicoes?.length && (
+                  <CurriculoSecao title={t.inst}>
+                    <ul class="adv__chips">
+                      {cv.instituicoes.map((x) => <li>{x}</li>)}
+                    </ul>
+                  </CurriculoSecao>
+                )}
+                {cv.inscricoes && (
+                  <CurriculoSecao title={t.insc}>
+                    <p class="adv__reg">{cv.inscricoes}</p>
+                  </CurriculoSecao>
+                )}
+              </Fragment>
+            )}
+          </div>
+        </template>
+      );
+    }),
+  )}
+</div>
+
+<script>
+  type Labels = Record<string, { ant: string; prox: string; fechar: string }>;
+
+  function initCurriculoModal() {
+    const el = document.getElementById('curriculo-modal');
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.person[data-adv]'));
+    if (!el || !cards.length) return;
+
+    const labels: Labels = JSON.parse(el.dataset.labels || '{}');
+    const dialog = el.querySelector<HTMLElement>('.adv__dialog')!;
+    const main = el.querySelector<HTMLElement>('.adv__main')!;
+    const img = el.querySelector<HTMLImageElement>('.adv__photo img')!;
+    const iniEl = el.querySelector<HTMLElement>('.adv__ini')!;
+    const roleEl = el.querySelector<HTMLElement>('.adv__role')!;
+    const nameEl = el.querySelector<HTMLElement>('.adv__name')!;
+    const fullEl = el.querySelector<HTMLElement>('.adv__full')!;
+    const countEl = el.querySelector<HTMLElement>('.adv__count')!;
+    const btn = (act: string) => el.querySelector<HTMLButtonElement>(`[data-act="${act}"]`)!;
+
+    let idx = -1;
+    let lastFocus: HTMLElement | null = null;
+
+    const lang = () => {
+      const l = (document.documentElement.lang || 'pt').slice(0, 2);
+      return labels[l] ? l : 'pt';
+    };
+    const pad = (n: number) => String(n).padStart(2, '0');
+
+    function render() {
+      const card = cards[idx];
+      const slug = card.dataset.adv!;
+      const l = lang();
+      const t = labels[l];
+      const tpl =
+        el!.querySelector<HTMLTemplateElement>(`template[data-cv="${slug}"][data-lang="${l}"]`) ??
+        el!.querySelector<HTMLTemplateElement>(`template[data-cv="${slug}"][data-lang="pt"]`);
+
+      // Foto, nome e cargo vêm do card (o cargo já está traduzido pelo main.js).
+      const nome = card.querySelector('h3')?.textContent?.trim() ?? '';
+      const src = card.querySelector('img')?.getAttribute('src');
+      img.hidden = !src;
+      if (src) img.src = src; else img.removeAttribute('src');
+      iniEl.hidden = !!src;
+      iniEl.textContent = card.dataset.ini ?? '';
+      img.alt = nome;
+      roleEl.textContent = card.querySelector('h3 + span')?.textContent?.trim() ?? '';
+      nameEl.textContent = nome;
+      fullEl.textContent = tpl?.dataset.full ?? '';
+      countEl.textContent = `${pad(idx + 1)} / ${pad(cards.length)}`;
+      btn('prev').setAttribute('aria-label', t.ant);
+      btn('next').setAttribute('aria-label', t.prox);
+      btn('close').setAttribute('aria-label', t.fechar);
+
+      main.replaceChildren(tpl ? tpl.content.cloneNode(true) : document.createDocumentFragment());
+      main.scrollTop = 0;
+    }
+
+    function open(i: number) {
+      idx = (i + cards.length) % cards.length;
+      if (el!.hidden) {
+        lastFocus = document.activeElement as HTMLElement | null;
+        el!.hidden = false;
+        document.body.style.overflow = 'hidden';
+        requestAnimationFrame(() => el!.classList.add('is-open'));
+      }
+      render();
+      try { history.replaceState(null, '', `#adv-${cards[idx].dataset.adv}`); } catch {}
+      btn('close').focus();
+    }
+
+    function close() {
+      el!.classList.remove('is-open');
+      setTimeout(() => { el!.hidden = true; }, 250);
+      document.body.style.overflow = '';
+      try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+      lastFocus?.focus();
+    }
+
+    cards.forEach((c, i) => c.addEventListener('click', (e) => { e.preventDefault(); open(i); }));
+
+    el.addEventListener('click', (e) => {
+      if (e.target === el) return close();
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-act]');
+      if (!b) return;
+      const a = b.dataset.act;
+      if (a === 'close') close();
+      else if (a === 'prev') open(idx - 1);
+      else open(idx + 1);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (el.hidden) return;
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowRight') open(idx + 1);
+      else if (e.key === 'ArrowLeft') open(idx - 1);
+      else if (e.key === 'Tab') {
+        // mantém o foco dentro da janela
+        const f = Array.from(dialog.querySelectorAll<HTMLElement>('button,[tabindex]'));
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+
+    // Troca de idioma com o modal aberto: re-renderiza depois que o main.js traduzir a página.
+    document.querySelectorAll('.lang button').forEach((b) =>
+      b.addEventListener('click', () => { if (!el.hidden) setTimeout(render, 0); }),
+    );
+
+    // Abre direto pelo link: site.com.br/#adv-carlos-ayres-britto
+    const m = location.hash.match(/^#adv-(.+)$/);
+    if (m) {
+      const i = cards.findIndex((c) => c.dataset.adv === m[1]);
+      if (i >= 0) open(i);
+    }
+  }
+
+  initCurriculoModal();
+</script>

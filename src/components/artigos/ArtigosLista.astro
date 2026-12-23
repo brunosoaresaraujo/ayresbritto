@@ -1,0 +1,75 @@
+---
+// Listagem de conteúdos: cabeçalho, abas de categoria, filtro por área, grade e paginação.
+import Layout from '../../layouts/Layout.astro';
+import ArtigoCard from './ArtigoCard.astro';
+import { categorias } from '../../data/categorias';
+import { type Artigo, type Pagina, ARTIGOS_BASE, areaUrl, categoriaUrl, getArea, getCategoria } from '../../lib/artigos';
+
+interface Props {
+  artigos: Artigo[];
+  areasComArtigos?: string[];
+  categoriaAtual?: string;
+  areaAtual?: string;
+  pagina?: Pagina;
+}
+const { artigos, areasComArtigos = [], categoriaAtual, areaAtual, pagina } = Astro.props;
+const cat = categoriaAtual ? getCategoria(categoriaAtual) : undefined;
+const area = areaAtual ? getArea(areaAtual) : undefined;
+const atual = cat ?? area;
+
+const titulo = atual ? atual.title : 'Análises e orientação jurídica';
+const texto = atual ? atual.text : 'Artigos, notícias e acompanhamento de ações sobre temas relevantes do Direito.';
+const sufixoPg = pagina && pagina.atual > 1 ? ` — página ${pagina.atual}` : '';
+---
+
+<Layout title={`${atual ? atual.title : 'Conteúdos'}${sufixoPg} | Ayres Britto`} description={texto}>
+<main id="topo">
+  <section class="band band--dark phead">
+    <div class="phead__pat"></div>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Você está em">
+        <a href="/">Início</a><span aria-hidden="true">/</span>
+        {atual ? <><a href={ARTIGOS_BASE}>Conteúdos</a><span aria-hidden="true">/</span><span>{atual.title}</span></> : <span>Conteúdos</span>}
+      </nav>
+      <div class="sec-head">
+        <div class="sec-head__l">
+          <span class="eyebrow" style="color:var(--sage)">{area ? 'Área de atuação' : 'Conteúdos'}</span>
+          <h1 class="h2">{titulo}</h1>
+        </div>
+        <p class="lead" style="max-width:44ch">{texto}</p>
+      </div>
+
+      <nav class="ctabs" aria-label="Categorias">
+        <a href={ARTIGOS_BASE} aria-current={!categoriaAtual && !areaAtual ? 'page' : undefined}>Todos</a>
+        {categorias.map((c) => (
+          <a href={categoriaUrl(c.slug)} aria-current={c.slug === categoriaAtual ? 'page' : undefined}>{c.title}</a>
+        ))}
+      </nav>
+
+      {!categoriaAtual && areasComArtigos.length > 0 && (
+        <nav class="chips" aria-label="Filtrar por área">
+          {areasComArtigos.map((slug) => (
+            <a href={areaUrl(slug)} aria-current={slug === areaAtual ? 'page' : undefined}>{getArea(slug)?.title}</a>
+          ))}
+        </nav>
+      )}
+    </div>
+  </section>
+
+  <section class="band band--dark arch">
+    <div class="wrap">
+      {artigos.length
+        ? <div class="agrid">{artigos.map((a) => <ArtigoCard artigo={a} mostrarCategoria={!categoriaAtual} />)}</div>
+        : <p class="lead">Nenhum conteúdo publicado ainda.</p>}
+
+      {pagina && pagina.total > 1 && (
+        <nav class="pager" aria-label="Paginação">
+          {pagina.anterior ? <a class="btn btn--ghost" href={pagina.anterior}>Anteriores</a> : <span></span>}
+          <span class="pager__n">{String(pagina.atual).padStart(2, '0')} / {String(pagina.total).padStart(2, '0')}</span>
+          {pagina.proxima ? <a class="btn btn--ghost" href={pagina.proxima}>Próximos</a> : <span></span>}
+        </nav>
+      )}
+    </div>
+  </section>
+</main>
+</Layout>

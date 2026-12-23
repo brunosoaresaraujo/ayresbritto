@@ -1,0 +1,32 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Variant = 'primary' | 'secondary' | 'tertiary' | 'dark';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'class'> {
+  /** primary = fundo sálvia · secondary = contorno (ghost) · tertiary = base simples (ex.: menu) · dark = fundo escuro */
+  variant?: Variant;
+  /** Exibe a seta → ao final do texto */
+  arrow?: boolean;
+  class?: string;
+}
+
+const { variant = 'primary', arrow = false, class: className, href, ...rest } = Astro.props;
+
+const variantClass: Record<Variant, string> = {
+  primary: 'btn--solid',
+  secondary: 'btn--ghost',
+  tertiary: '',
+  dark: 'btn--dark',
+};
+
+const classes = ['btn', variantClass[variant], className];
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag class:list={classes} href={href} type={href ? undefined : 'button'} {...rest}>
+  <slot />
+  {arrow && (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg>
+  )}
+</Tag>

@@ -1,0 +1,35 @@
+---
+// Card de pessoa da equipe — usado na home e em /equipe. Clique abre o modal de currículo.
+// Sem foto em public/assets/img/equipe/<slug>.jpg, mostra as iniciais sobre o grafismo.
+import { iniciais, temFoto, type Advogado } from '../data/equipe';
+
+interface Props {
+  p: Advogado;
+  /** Revelação ao rolar (só /equipe). `i` define o atraso em cascata. */
+  reveal?: boolean;
+  i?: number;
+}
+const { p, reveal = false, i = 0 } = Astro.props;
+const foto = temFoto(p.slug);
+const ini = iniciais(p.name);
+---
+
+<a
+  class:list={['person', { rv: reveal }]}
+  href={`#adv-${p.slug}`}
+  data-adv={p.slug}
+  data-ini={ini}
+  aria-haspopup="dialog"
+  style={reveal ? `--i:${i % 4}` : undefined}
+>
+  <div class:list={['person__ph', foto ? 'has-img' : 'no-img']}>
+    {foto
+      ? <img src={`/assets/img/equipe/${p.slug}.jpg`} alt={p.name} loading="lazy" />
+      : <span class="person__ini" aria-hidden="true">{ini}</span>}
+    <span class="person__more" aria-hidden="true">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 3v10M3 8h10"/></svg>
+      <span>Ver currículo</span>
+    </span>
+  </div>
+  <div><h3>{p.name}</h3><span>{p.role}</span></div>
+</a>

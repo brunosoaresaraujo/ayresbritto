@@ -1,0 +1,11 @@
+---
+// /conteudos — todos os conteúdos, página 1
+import ArtigosLista from '../../components/artigos/ArtigosLista.astro';
+import { getArtigos, paginar, ARTIGOS_BASE } from '../../lib/artigos';
+
+const artigos = await getArtigos();
+const areasComArtigos = [...new Set(artigos.map((a) => a.data.area))];
+const [{ itens, pagina }] = paginar(artigos, ARTIGOS_BASE);
+---
+
+<ArtigosLista artigos={itens} areasComArtigos={areasComArtigos} pagina={pagina} />

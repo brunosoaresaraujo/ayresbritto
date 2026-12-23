@@ -1,0 +1,28 @@
+---
+// Faixa de áreas de atuação: rótulo fixo à esquerda + nomes rolando em loop.
+// Cada nome leva à página da área; o rótulo leva à página geral.
+import { areas, areasBase } from '../data/areas';
+
+const groups = [false, true]; // a 2ª cópia é só visual, para o loop ficar contínuo
+---
+
+<section class="marq" id="atuacao" aria-label="Áreas de atuação">
+  <a class="marq__label" href={areasBase}>
+    <span>Áreas de atuação</span>
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg>
+  </a>
+  <div class="marq__viewport">
+    <div class="marq__track" style={`--marq-dur:${areas.length * 6}s`}>
+      {groups.map((clone) => (
+        <ul class="marq__group" aria-hidden={clone ? 'true' : undefined}>
+          {areas.map((area) => (
+            <li>
+              <svg class="marq__ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 17V3a14 14 0 0 1 14 14z"/></svg>
+              <a href={`${areasBase}#${area.slug}`} tabindex={clone ? -1 : undefined}>{area.title}</a>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+</section>

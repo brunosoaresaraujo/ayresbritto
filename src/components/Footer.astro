@@ -1,0 +1,35 @@
+---
+import { offices, emails, social } from '../data/site';
+
+// Na home o logo aponta para #topo; em outras páginas, volta para a home.
+const base = Astro.url.pathname === '/' ? '' : '/';
+const year = new Date().getFullYear();
+---
+
+<footer class="ftr" id="contato">
+  <div class="ftr__pat"></div>
+  <div class="wrap ftr__top">
+    <div class="ftr__brand">
+      <a class="logo" href={`${base}#topo`}><span class="logo__name">Ayres Britto</span><span class="logo__sub">Consultoria Jurídica e Advocacia</span></a>
+      <p>Justiça como vocação.</p>
+    </div>
+    {offices.map((o) => (
+      <div>
+        <h5>{o.city}</h5>
+        <address>{o.address[0]}<br>{o.address[1]}<br>{o.address[2]}</address>
+        <span class="big">{o.tel}</span>
+      </div>
+    ))}
+    <div>
+      <h5>Contato</h5>
+      {emails.map((e) => (
+        <span class="mail"><small>{e.label}</small>{e.address}</span>
+      ))}
+    </div>
+  </div>
+  <div class="wrap ftr__bot">
+    <span data-notr>© {year} Ayres Britto Consultoria Jurídica e Advocacia (DF) · Ayres Britto Sociedade de Advogados (SP)</span>
+    <nav><a href="#">Política de privacidade</a><a href="#">Termos de uso</a><a href={social.instagram} target="_blank" rel="noopener">Instagram</a><a class="yt-channel" href={social.youtube} target="_blank" rel="noopener">YouTube</a></nav>
+    <a class="ftr__credit" href="https://bsaux.com.br" target="_blank" rel="noopener" data-notr>Desenvolvido por <b>bsaux.com.br</b></a>
+  </div>
+</footer>

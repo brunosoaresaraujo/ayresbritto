@@ -1,0 +1,49 @@
+---
+// Na home os links apontam direto para as âncoras (#secao);
+// em outras páginas, voltam para a home (/#secao).
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const base = path === '/' ? '' : '/';
+import { ARTIGOS_BASE } from '../lib/artigos';
+import { areasBase } from '../data/areas';
+
+const links: { href: string; label: string; abs?: boolean }[] = [
+  { href: '#historia', label: 'O escritório' },
+  { href: areasBase, label: 'Áreas de atuação', abs: true },
+  { href: '/equipe', label: 'Equipe', abs: true },
+  { href: ARTIGOS_BASE, label: 'Conteúdos', abs: true },
+  { href: '#contato', label: 'Contato' },
+];
+
+const langs = [
+  { code: 'pt', label: 'PT' },
+  { code: 'en', label: 'EN' },
+  { code: 'zh', label: '中文' },
+];
+---
+
+<header class="hdr">
+  <div class="wrap">
+    <a class="logo" href={`${base}#topo`} aria-label="Ayres Britto — início">
+      <span class="logo__name">Ayres Britto</span>
+      <span class="logo__sub">Consultoria Jurídica e Advocacia</span>
+    </a>
+    <div class="hdr__r">
+      <div class="lang" role="group" aria-label="Idioma">
+        {langs.map((l, i) => (
+          <button type="button" data-lang={l.code} aria-pressed={i === 0 ? 'true' : 'false'}>{l.label}</button>
+        ))}
+      </div>
+      <button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false">
+        <svg width="20" height="14" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 1h20M0 7h20M0 13h20"/></svg>
+      </button>
+      <nav class="nav" id="nav">
+        {links.map((link) => (
+          <a
+            href={link.abs ? link.href : `${base}${link.href}`}
+            aria-current={link.abs && (path === link.href || path.startsWith(`${link.href}/`)) ? 'page' : undefined}
+          >{link.label}</a>
+        ))}
+      </nav>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,97 @@
+---
+// /equipe — sócios e advogados. Mesmo card e mesmo modal de currículo da home.
+import Layout from '../../layouts/Layout.astro';
+import Button from '../../components/Button.astro';
+import PessoaCard from '../../components/PessoaCard.astro';
+import CurriculoModal from '../../components/CurriculoModal.astro';
+import { team } from '../../data/equipe';
+import { offices, emails } from '../../data/site';
+
+const socios = team.filter((p) => p.home);
+const advogados = team.filter((p) => !p.home);
+const pad = (n: number) => String(n).padStart(2, '0');
+const carreiras = emails.find((e) => e.label === 'Trabalhe conosco')?.address ?? emails[0].address;
+
+const grupos = [
+  { id: 'socios', titulo: 'Sócios e coordenação', lista: socios, offset: 0 },
+  { id: 'advogados', titulo: 'Advogados e advogadas', lista: advogados, offset: socios.length },
+];
+---
+
+<Layout
+  title="Equipe | Ayres Britto"
+  description="Sócios e advogados da Ayres Britto Consultoria Jurídica e Advocacia, em Brasília e em São Paulo."
+>
+<main id="topo">
+  <script is:inline>document.documentElement.classList.add('aa-js')</script>
+
+  <!-- Cabeçalho -->
+  <section class="band band--dark phead aa-head">
+    <div class="phead__pat"></div>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Você está em">
+        <a href="/">Início</a><span aria-hidden="true">/</span><span>Equipe</span>
+      </nav>
+      <div class="aa-head__grid">
+        <div class="sec-head__l">
+          <span class="eyebrow" style="color:var(--sage)">Equipe</span>
+          <h1 class="aa-head__t">Sócios e <em>advogados.</em></h1>
+          <p class="lead">Profissionais identificados por categoria institucional, com atuação definida por área de domínio.</p>
+        </div>
+        <dl class="eq-stats">
+          <div><dt>Profissionais</dt><dd>{team.length}</dd></div>
+          <div><dt>Sedes</dt><dd>{pad(offices.length)}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- Grupos -->
+  <section class="band band--dark eq-sec">
+    <div class="wrap">
+      {grupos.map((g) => (
+        <div class="eq-group" id={g.id}>
+          <div class="eq-group__h rv">
+            <h2>{g.titulo}</h2>
+            <span class="eq-group__n">{pad(g.lista.length)}</span>
+          </div>
+          <div class="team team--page">
+            {g.lista.map((p, i) => <PessoaCard p={p} reveal i={i} />)}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Chamada final -->
+  <section class="band band--sage aa-cta">
+    <div class="hist__pat"></div>
+    <div class="wrap aa-cta__in rv">
+      <div class="sec-head__l">
+        <span class="eyebrow">Trabalhe conosco</span>
+        <h2 class="h2">Quer fazer parte da equipe?</h2>
+        <p class="lead">Envie seu currículo para o nosso time de carreiras.</p>
+      </div>
+      <div class="hero__ctas">
+        <Button variant="dark" href={`mailto:${carreiras}`} arrow>Enviar currículo</Button>
+        <Button variant="secondary" href="/areas-de-atuacao">Áreas de atuação</Button>
+      </div>
+    </div>
+  </section>
+</main>
+</Layout>
+
+<CurriculoModal team={team} />
+
+<script>
+  // Revelação ao rolar (mesmo padrão de /areas-de-atuacao)
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rv = document.querySelectorAll<HTMLElement>('.rv');
+  if (reduce || !('IntersectionObserver' in window)) rv.forEach((el) => el.classList.add('in'));
+  else {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    rv.forEach((el) => io.observe(el));
+  }
+</script>

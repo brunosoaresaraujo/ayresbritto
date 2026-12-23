@@ -1,0 +1,82 @@
+---
+// SINGLE — /conteudos/<categoria>/<nome-do-arquivo>
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Layout from '../../../layouts/Layout.astro';
+import ArtigoCard from '../../../components/artigos/ArtigoCard.astro';
+import { getArtigos, ARTIGOS_BASE, areaUrl, categoriaUrl, getArea, getAutor, getCategoria, formatData, tempoLeitura } from '../../../lib/artigos';
+
+export const getStaticPaths = (async () => {
+  const artigos = await getArtigos();
+  return artigos.map((artigo) => {
+    const mesmaArea = artigos.filter((a) => a.id !== artigo.id && a.data.area === artigo.data.area);
+    const outros = artigos.filter((a) => a.id !== artigo.id && a.data.area !== artigo.data.area);
+    return {
+      params: { categoria: artigo.data.categoria, slug: artigo.id },
+      props: { artigo, relacionados: [...mesmaArea, ...outros].slice(0, 3) },
+    };
+  });
+}) satisfies GetStaticPaths;
+
+const { artigo, relacionados } = Astro.props;
+const { title, date, resumo, area: areaSlug, categoria: catSlug, autor: autorSlug, assinatura, capa, capaAlt, destaque } = artigo.data;
+const { Content } = await render(artigo);
+const area = getArea(areaSlug);
+const cat = getCategoria(catSlug);
+const autor = getAutor(autorSlug);
+const minutos = tempoLeitura(artigo.body);
+---
+
+<Layout title={`${title} | Ayres Britto`} description={resumo}>
+<main id="topo">
+  <article>
+    <header class="band band--dark phead ahead">
+      <div class="phead__pat"></div>
+      <div class="wrap wrap--art ahead__in">
+        <nav class="crumbs" aria-label="Você está em"><a href="/">Início</a><span aria-hidden="true">/</span><a href={ARTIGOS_BASE}>Conteúdos</a><span aria-hidden="true">/</span><a href={categoriaUrl(catSlug)}>{cat?.title}</a></nav>
+        <div class="meta">
+          {destaque && <span class="tag">Destaque na imprensa</span>}
+          <a href={areaUrl(areaSlug)}>{area?.title}</a><span aria-hidden="true">·</span>
+          <time datetime={date.toISOString()}>{formatData(date)}</time><span aria-hidden="true">·</span>
+          <span>{minutos} min de leitura</span>
+        </div>
+        <h1 class="ahead__t">{title}</h1>
+        <p class="lead">{resumo}</p>
+        {(autor || assinatura) && (
+          <div class="aautor">
+            {autor && <img src={`/assets/img/equipe/${autor.slug}.jpg`} alt="" width="56" height="56" loading="lazy" />}
+            <div>
+              {autor && <><strong>{autor.name}</strong><span>{autor.role}</span></>}
+              {assinatura && <span class="aautor__ass">{autor ? `Com ${assinatura}` : `Por ${assinatura}`}</span>}
+            </div>
+          </div>
+        )}
+      </div>
+    </header>
+
+    <div class="abody">
+      <div class="wrap wrap--art">
+        {capa && (
+          <figure class="acapa">
+            <Image src={capa} alt={capaAlt ?? title} widths={[720, 1120, 1600]} sizes="(max-width:928px) 100vw, 880px" loading="eager" />
+          </figure>
+        )}
+        <div class="prose">
+          <Content />
+        </div>
+        <div class="aback"><a class="link" href={categoriaUrl(catSlug)}>Voltar para {cat?.title}</a></div>
+      </div>
+    </div>
+  </article>
+
+  {relacionados.length > 0 && (
+    <section class="band band--dark">
+      <div class="wrap">
+        <div class="col-h"><h2 class="col-h__t">Leia também</h2><a class="link" href={ARTIGOS_BASE}>Ver todos os conteúdos</a></div>
+        <div class="agrid">{relacionados.map((a) => <ArtigoCard artigo={a} />)}</div>
+      </div>
+    </section>
+  )}
+</main>
+</Layout>

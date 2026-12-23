@@ -1,0 +1,26 @@
+---
+// Card de conteúdo usado nas listagens e em "Leia também".
+import { Image } from 'astro:assets';
+import { type Artigo, artigoUrl, getArea, getCategoria, formatData } from '../../lib/artigos';
+
+interface Props { artigo: Artigo; mostrarCategoria?: boolean; }
+const { artigo, mostrarCategoria = true } = Astro.props;
+const { title, date, resumo, area, categoria, capa, capaAlt, destaque } = artigo.data;
+---
+
+<a class="acard" href={artigoUrl(artigo)}>
+  <div class:list={['thumb', { 'thumb--img': capa }]}>
+    {capa
+      ? <Image src={capa} alt={capaAlt ?? title} widths={[400, 720]} sizes="(max-width:640px) 100vw, 400px" loading="lazy" />
+      : <span class="logo" aria-hidden="true"><span class="logo__name">Ayres Britto</span></span>}
+  </div>
+  {(destaque || mostrarCategoria) && (
+    <div class="acard__top">
+      {mostrarCategoria && <span class="acard__cat">{getCategoria(categoria)?.title}</span>}
+      {destaque && <span class="tag">Destaque na imprensa</span>}
+    </div>
+  )}
+  <div class="meta"><span>{getArea(area)?.title}</span><span aria-hidden="true">·</span><time datetime={date.toISOString()}>{formatData(date)}</time></div>
+  <h3>{title}</h3>
+  <p>{resumo}</p>
+</a>

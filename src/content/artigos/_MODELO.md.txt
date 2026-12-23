@@ -1,0 +1,17 @@
+---
+# Copie este arquivo, renomeie para algo-como-o-titulo.md (sem acentos, com hífens)
+# O nome do arquivo vira a URL: /conteudos/<categoria>/algo-como-o-titulo
+title: "Título do artigo"
+date: 2026-11-03                 # AAAA-MM-DD
+resumo: "Uma ou duas frases. Aparece na listagem, na home e no Google."
+categoria: artigos               # artigos | noticias | controle-de-constitucionalidade
+area: direito-tributario         # slug de src/data/areas.ts
+autor: carlos-ayres-britto       # (opcional) slug de src/data/equipe.ts
+assinatura: "Fulano e Beltrano"  # (opcional) coautores ou autores de fora da equipe
+capa: ./capas/nome-da-imagem.jpg # (opcional) imagem em src/content/artigos/capas/
+capaAlt: "Descrição da imagem"   # (opcional)
+destaque: false                  # true = selo "Destaque na imprensa"
+rascunho: true                   # true = só aparece no astro dev; mude para false para publicar
+---
+
+Texto em Markdown. Use ## para subtítulos, **negrito**, *itálico*, [link](https://...), listas com -, e > para citações.

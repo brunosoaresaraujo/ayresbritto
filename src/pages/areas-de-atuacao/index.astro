@@ -1,0 +1,150 @@
+---
+// /areas-de-atuacao — todas as áreas do escritório.
+// Índice fixo à esquerda (com scrollspy) + um bloco por área à direita.
+import Layout from '../../layouts/Layout.astro';
+import Button from '../../components/Button.astro';
+import { areas, areasBase } from '../../data/areas';
+import { emails } from '../../data/site';
+import { getArtigos, areaUrl, ARTIGOS_BASE } from '../../lib/artigos';
+
+const artigos = await getArtigos();
+const qtd = (slug: string) => artigos.filter((a) => a.data.area === slug).length;
+const num = (i: number) => String(i + 1).padStart(2, '0');
+const geral = emails[0].address;
+---
+
+<Layout
+  title="Áreas de atuação | Ayres Britto"
+  description="Conhecimento técnico aplicado a cada ramo do Direito: constitucional, tributário, administrativo, digital, ambiental, agronegócio e mais."
+>
+<main id="topo">
+  <script is:inline>document.documentElement.classList.add('aa-js')</script>
+
+  <!-- Cabeçalho -->
+  <section class="band band--dark phead aa-head">
+    <div class="phead__pat"></div>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Você está em">
+        <a href="/">Início</a><span aria-hidden="true">/</span><span>Áreas de atuação</span>
+      </nav>
+      <div class="aa-head__grid">
+        <div class="sec-head__l">
+          <span class="eyebrow" style="color:var(--sage)">Áreas de atuação</span>
+          <h1 class="aa-head__t">Conhecimento técnico aplicado a cada <em>ramo do Direito.</em></h1>
+          <p class="lead">Equipes dedicadas por área, com um responsável técnico para cada tema.</p>
+        </div>
+        <div class="aa-head__stat" aria-hidden="true">
+          <span class="aa-head__n">{areas.length}</span>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width=".6"><path d="M3 17V3a14 14 0 0 1 14 14z"/></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Índice + áreas -->
+  <section class="band band--dark aa-sec">
+    <div class="wrap aa">
+      <aside class="aa__side">
+        <nav class="aa__nav" aria-label="Ir para a área">
+          <span class="aa__navt">Índice</span>
+          <ol>
+            {areas.map((a, i) => (
+              <li>
+                <a href={`#${a.slug}`} data-spy={a.slug}>
+                  <span class="aa__navn">{num(i)}</span>
+                  <span class="aa__navl">{a.title}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </aside>
+
+      <div class="aa__list">
+        {areas.map((a, i) => {
+          const n = qtd(a.slug);
+          return (
+            <article class="aa__item rv" id={a.slug} data-area={a.slug} style={`--r:${(i % 4) * 90}deg`}>
+              <span class="aa__ghost" aria-hidden="true">{num(i)}</span>
+              <svg class="aa__mark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width=".5" aria-hidden="true"><path d="M3 17V3a14 14 0 0 1 14 14z"/></svg>
+              <div class="aa__body">
+                <span class="aa__idx">Área {num(i)}</span>
+                <h2>{a.title}</h2>
+                <p>{a.text}</p>
+                <div class="aa__foot">
+                  {n > 0 && (
+                    <a class="link aa__link" href={areaUrl(a.slug)}>
+                      Ver conteúdos
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg>
+                    </a>
+                  )}
+                  <a class="aa__mail" href={`mailto:${geral}?subject=${encodeURIComponent(a.title)}`} data-notr>Falar sobre esta área</a>
+                  {n > 0 && <span class="aa__count">{n} {n === 1 ? 'conteúdo' : 'conteúdos'}</span>}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- Chamada final -->
+  <section class="band band--sage aa-cta">
+    <div class="hist__pat"></div>
+    <div class="wrap aa-cta__in rv">
+      <div class="sec-head__l">
+        <span class="eyebrow">Fale com o escritório</span>
+        <h2 class="h2">Seu tema não está na lista? Conversamos.</h2>
+        <p class="lead">Atendimento em Brasília e em São Paulo, com a mesma equipe e o mesmo padrão técnico.</p>
+      </div>
+      <div class="hero__ctas">
+        <Button variant="dark" href={`mailto:${geral}`} arrow>Entrar em contato</Button>
+        <Button variant="secondary" href={ARTIGOS_BASE}>Ver conteúdos</Button>
+      </div>
+    </div>
+  </section>
+</main>
+</Layout>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Revelação ao rolar
+  const rv = document.querySelectorAll<HTMLElement>('.rv');
+  if (reduce || !('IntersectionObserver' in window)) rv.forEach((el) => el.classList.add('in'));
+  else {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
+    rv.forEach((el) => io.observe(el));
+  }
+
+  // Scrollspy do índice
+  const links = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>('[data-spy]').forEach((a) => links.set(a.dataset.spy!, a));
+  const nav = document.querySelector<HTMLElement>('.aa__nav ol');
+  let atual = '';
+  const marcar = (slug: string) => {
+    if (slug === atual) return;
+    atual = slug;
+    links.forEach((a, k) => {
+      const on = k === slug;
+      a.classList.toggle('is-on', on);
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    // no celular o índice rola na horizontal: mantém o item ativo visível
+    const a = links.get(slug);
+    if (a && nav && nav.scrollWidth > nav.clientWidth) {
+      nav.scrollTo({ left: a.offsetLeft - 24, behavior: reduce ? 'auto' : 'smooth' });
+    }
+  };
+  const itens = [...document.querySelectorAll<HTMLElement>('.aa__item')];
+  const spy = new IntersectionObserver((es) => {
+    const vis = es.filter((e) => e.isIntersecting).sort((x, y) => y.intersectionRatio - x.intersectionRatio)[0];
+    if (vis) marcar((vis.target as HTMLElement).dataset.area!);
+  }, { rootMargin: '-30% 0px -50% 0px', threshold: [0, 0.25, 0.5, 1] });
+  itens.forEach((el) => spy.observe(el));
+  const h = location.hash.slice(1);
+  marcar(links.has(h) ? h : itens[0]?.dataset.area ?? '');
+</script>

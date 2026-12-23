@@ -1,0 +1,19 @@
+---
+// /conteudos/pagina/2, /3… — demais páginas de todos os conteúdos
+import type { GetStaticPaths } from 'astro';
+import ArtigosLista from '../../../components/artigos/ArtigosLista.astro';
+import { getArtigos, paginar, ARTIGOS_BASE } from '../../../lib/artigos';
+
+export const getStaticPaths = (async () => {
+  const artigos = await getArtigos();
+  const areasComArtigos = [...new Set(artigos.map((a) => a.data.area))];
+  return paginar(artigos, ARTIGOS_BASE).slice(1).map(({ itens, pagina }) => ({
+    params: { n: String(pagina.atual) },
+    props: { itens, pagina, areasComArtigos },
+  }));
+}) satisfies GetStaticPaths;
+
+const { itens, pagina, areasComArtigos } = Astro.props;
+---
+
+<ArtigosLista artigos={itens} areasComArtigos={areasComArtigos} pagina={pagina} />

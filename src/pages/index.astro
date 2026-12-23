@@ -1,11 +1,200 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import Button from '../components/Button.astro';
+import CurriculoModal from '../components/CurriculoModal.astro';
+import AreasFaixa from '../components/AreasFaixa.astro';
+import { offices, social } from '../data/site';
+import { team } from '../data/equipe';
+import PessoaCard from '../components/PessoaCard.astro';
+import { Image } from 'astro:assets';
+import { getArtigos, artigoUrl, getArea, formatData, ARTIGOS_BASE } from '../lib/artigos';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+// Blog: o mais recente em destaque + os 2 seguintes na lista
+const [artFeat, ...artResto] = await getArtigos();
+const artLista = artResto.slice(0, 2);
+
+// WebP leve: versão larga (desktop) e `-m` (celular). Para trocar fotos, mantenha os dois arquivos por slide.
+const heroSlides = [1, 2, 3, 4, 5].map((n) => ({ d: `/assets/img/hero/hero-0${n}.webp`, m: `/assets/img/hero/hero-0${n}-m.webp` }));
+
+const igPosts = [
+  { img: '/assets/img/instagram/post-01.jpg', alt: 'Post: Risco tributário como tema de governança', tag: 'Direito Tributário', text: 'Risco tributário como tema de governança: a ABNT NBR 17301 muda o nível de exigência institucional.' },
+  { img: '/assets/img/instagram/post-02.jpg', alt: 'Post de aniversário de colaborador', tag: 'Institucional', text: 'Feliz aniversário! Hoje é dia de celebrar quem faz parte da nossa equipe.' },
+  { img: '/assets/img/instagram/post-03.jpg', alt: 'Post institucional de aniversário do escritório', tag: 'Institucional', text: 'Hoje celebramos uma trajetória construída com trabalho, confiança e parceria.' },
+];
+
+const videos = [
+  { id: 'lRA62qffZ18', title: 'REsp 2195061- Marriot - Dr. Orlando Magalhães', meta: 'Sustentação oral · 29 jun 2026' },
+  { id: 'qzTJfDSs_Lg', title: 'ADI 7634 - ACEL e ABRAFIX', meta: 'Sustentação oral · 19 jun 2026' },
+];
 ---
 
 <Layout>
-	<Welcome />
+<main id="topo">
+
+<!-- 1. HERO -->
+<section class="hero" aria-label="Apresentação">
+  <div class="hero__slides" id="slides">
+    {heroSlides.map((src, i) => (
+      <div class:list={['hero__slide', { on: i === 0 }]} style={`--d:url('${src.d}');--m:url('${src.m}')`}></div>
+    ))}
+  </div>
+  <div class="hero__shade"></div>
+  <div class="hero__pat"></div>
+  <div class="wrap">
+    <div class="hero__txt">
+      <span class="hero__kicker">Consultoria jurídica e advocacia</span>
+      <h1>Justiça como <em>vocação.</em></h1>
+      <p>Atuação jurídica orientada pela precisão técnica, pela sobriedade e pela responsabilidade institucional, em Brasília e em São Paulo.</p>
+      <div class="hero__ctas">
+        <Button variant="primary" href="#atuacao" arrow>Áreas de atuação</Button>
+        <Button variant="secondary" href="#historia">Conheça o escritório</Button>
+      </div>
+    </div>
+    <div class="hero__foot">
+      <span>Brasília · DF &nbsp;&nbsp;|&nbsp;&nbsp; São Paulo · SP</span>
+      <div class="dots" id="dots">
+        <span class="counter" id="counter">01 / {String(heroSlides.length).padStart(2, '0')}</span>
+        {heroSlides.map((_, i) => (
+          <button class:list={[{ on: i === 0 }]} aria-label={`Foto ${i + 1}`}></button>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. ÁREAS DE ATUAÇÃO (faixa) -->
+<AreasFaixa />
+
+<!-- 3. ONDE ESTAMOS -->
+<section class="band band--deep onde-band" id="onde">
+  <div class="onde__pat"></div>
+  <div class="wrap onde">
+    <div class="onde__intro">
+      <span class="eyebrow" style="color:var(--sage);justify-self:start">Onde estamos</span>
+      <h2 class="h2">Duas sedes, uma mesma atuação.</h2>
+      <p class="lead">Atendimento em Brasília e em São Paulo, com a mesma equipe e o mesmo padrão técnico.</p>
+    </div>
+    <div class="onde__cards">
+      {offices.map((o) => (
+        <article class="office">
+          <span class="office__tag">{o.tag}</span>
+          <div class="office__name"><h3>{o.city}</h3><span class="office__entity" data-notr>{o.entity}</span></div>
+          <dl class="office__info">
+            <div><dt>Endereço</dt><dd><address>{o.address[0]}<br>{o.address[1]}<br>{o.address[2]}</address></dd></div>
+            <div><dt>Telefone</dt><dd class="tel">{o.tel}</dd></div>
+          </dl>
+          <a class="office__btn" href={o.map} target="_blank" rel="noopener">Como chegar <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- 4. EQUIPE -->
+<section class="band band--dark" id="equipe">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-head__l">
+        <span class="eyebrow" style="color:var(--sage)">Equipe</span>
+        <h2 class="h2">Sócios e advogados</h2>
+      </div>
+      <p class="lead" style="max-width:42ch">Profissionais identificados por categoria institucional, com atuação definida por área de domínio.</p>
+    </div>
+    <div class="team">
+      {team.filter((p) => p.home).map((p) => <PessoaCard p={p} />)}
+    </div>
+    <div class="team-cta"><Button variant="secondary" href="/equipe" arrow>Conheça toda a equipe</Button></div>
+
+  </div>
+</section>
+
+<!-- 5. INSTAGRAM -->
+<section class="band band--sage" id="instagram">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-head__l">
+        <span class="eyebrow">Instagram</span>
+        <h2 class="h2">Acompanhe o escritório nas redes.</h2>
+      </div>
+      <Button variant="secondary" class="handle" id="igFollow" href={social.instagram} target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>
+        Seguir no Instagram
+      </Button>
+    </div>
+    <div class="ig" id="igGrid">
+      {igPosts.map((post) => (
+        <a class="post" href="#"><img src={post.img} alt={post.alt}><div class="post__ov"><span>{post.tag}</span><p>{post.text}</p></div></a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- 6. CONTEÚDOS: BLOG + YOUTUBE -->
+<section class="band band--dark" id="conteudos">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-head__l">
+        <span class="eyebrow" style="color:var(--sage)">Conteúdos</span>
+        <h2 class="h2">Análises e orientação jurídica</h2>
+      </div>
+      <p class="lead" style="max-width:44ch">Artigos e vídeos com caráter informativo e educativo sobre temas relevantes do Direito.</p>
+    </div>
+    <div class="content">
+      <div>
+        <div class="col-h"><h3>Blog</h3><a class="link" href={ARTIGOS_BASE}>Ver todos os conteúdos</a></div>
+        {artFeat && (
+          <a class="feat" href={artigoUrl(artFeat)}>
+            <div class:list={['thumb', { 'thumb--img': artFeat.data.capa }]}>
+              {artFeat.data.capa
+                ? <Image src={artFeat.data.capa} alt={artFeat.data.capaAlt ?? artFeat.data.title} widths={[480, 880]} sizes="(max-width:960px) 100vw, 640px" loading="lazy" />
+                : <span class="logo" aria-hidden="true"><span class="logo__name">Ayres Britto</span></span>}
+            </div>
+            <div class="meta"><span class="tag">{artFeat.data.destaque ? 'Destaque na imprensa' : getArea(artFeat.data.area)?.title}</span><span>{formatData(artFeat.data.date)}</span></div>
+            <h4>{artFeat.data.title}</h4>
+            <p>{artFeat.data.resumo}</p>
+          </a>
+        )}
+        <div class="list">
+          {artLista.map((a) => (
+            <a class="item" href={artigoUrl(a)}><div><div class="meta"><span>{getArea(a.data.area)?.title} · {formatData(a.data.date)}</span></div><h4>{a.data.title}</h4></div><span class="go"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 8h13M9 3l5 5-5 5"/></svg></span></a>
+          ))}
+        </div>
+      </div>
+      <div>
+        <div class="col-h"><h3>YouTube</h3><a class="link yt-channel" href={social.youtube} target="_blank" rel="noopener">Ver canal</a></div>
+        <div id="ytBox">
+          <a class="feat" href="https://www.youtube.com/watch?v=xAYt2ZS85nU" target="_blank" rel="noopener" data-yt="xAYt2ZS85nU">
+            <div class="thumb thumb--yt"><img src="https://i.ytimg.com/vi/xAYt2ZS85nU/sddefault.jpg" alt="" loading="lazy"><span class="play"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 1.5v13L14 8z"/></svg></span></div>
+            <div class="meta"><span class="tag">Sustentação oral</span><span>29 jun 2026</span></div>
+            <h4>REsp 1908738 - ABCR - Dr. Orlando Magalhães</h4>
+          </a>
+          <div class="vids">
+            {videos.map((v) => (
+              <a class="vid" href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener" data-yt={v.id}><div class="thumb thumb--yt"><img src={`https://i.ytimg.com/vi/${v.id}/sddefault.jpg`} alt="" loading="lazy"><span class="play"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 1.5v13L14 8z"/></svg></span></div><h4>{v.title}</h4><span class="meta">{v.meta}</span></a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. CTA HISTÓRIA -->
+<section class="band band--sage" id="historia">
+  <div class="hist__pat"></div>
+  <div class="wrap hist">
+    <div class="hist__img"><img src="/assets/img/historia/carlos-ayres-britto.jpg" alt="Professor Carlos Ayres Britto"></div>
+    <div class="hist__txt">
+      <span class="eyebrow" style="justify-self:start">Nossa história</span>
+      <h2 class="hist__quote">Uma trajetória dedicada ao <mark>Direito</mark>.</h2>
+      <p>O escritório nasce da trajetória do professor Carlos Ayres Britto, com mais de cinquenta anos de atuação no setor público, incluindo o Supremo Tribunal Federal. Uma visão humanista do Direito, pautada pela dignidade da pessoa humana e pela força normativa da Constituição, hoje colocada a serviço da advocacia.</p>
+      <div class="hist__sign" data-notr>Ayres Britto Consultoria Jurídica e Advocacia</div>
+      <div><Button variant="dark" href="#" arrow>Conheça a história da Ayres Britto</Button></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<CurriculoModal team={team.filter((p) => p.home)} />
 </Layout>
